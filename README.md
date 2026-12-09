@@ -1,0 +1,58 @@
+# Emberdesk
+
+Keep one promise in the corner of your screen. Emberdesk is a local-first focus studio for people who get pulled away from work and want an easy way back. A small floating window keeps your own words visible while you study, code or draw.
+
+![Emberdesk running a focus session with a sunset landscape and a note for the next session](docs/images/studio.png)
+
+## Try it
+
+**[Download Emberdesk for Windows x64](https://github.com/mdnam-2004/emberdesk-web/releases/latest)**. Extract the entire ZIP and open `Emberdesk.exe`. Keep the executable and its companion files together. This build is unsigned.
+
+**[Open the web studio](https://mdnam-2004.github.io/emberdesk-web/)** to try the timer and journal in a browser. The floating desktop widget requires the Windows app. The web and desktop versions each keep their own workspace.
+
+1. Choose a focus length and click **Set a promise**. Describe a finish line you can recognize, such as “Draw the last frame of my short film.”
+2. Start the session. On Windows, the widget opens in the bottom-right corner. Drag its header, pause from the widget, or click the arrow to return to the studio. Minimize the studio to keep only the widget visible.
+3. At check-in, resume, take a five-minute break, or finish. After a break, resume when you are ready.
+4. Leave one sentence for your next session. It stays on the desk after you close and reopen the app.
+
+![Floating widget with promise, countdown and pause control](docs/images/widget.png)
+
+## What stays on your desk
+
+- **Focus sessions** with 10, 25, 45 or 60 minute intervals. Time spent paused or on a break stays out of your focus total.
+- **A movable, always-on-top widget** with a synchronized countdown. Hide it with × and reopen it using **Float widget**.
+- **A next-self note**, editable at any time. Finishing a session with a reflection also updates this note.
+- **A searchable journal** and JSON export of completed sessions.
+- **Seven days of activity** grouped by the local date each session finished.
+- **Offline use.** The Windows app runs locally. The web edition caches its interface after the first successful online visit.
+
+No account is required. Workspace data lives in the local app or browser profile. Clearing that profile removes the workspace. Journal exports contain your promises and reflections in plain text. Closing the desktop studio exits the widget too. The timer reconciles elapsed time at the next launch and caps focus credit at the planned check-in. Desktop notifications depend on Windows notification settings.
+
+## Run from source
+
+Use Node.js 24.12 or newer and npm. Development and desktop packaging were tested on Windows x64 with Node.js 26.13.1 and Electron 45.7.0.
+
+```sh
+npm ci
+npm test
+npm start
+```
+
+Run `npm run package` on Windows to produce `dist/Emberdesk-win32-x64/Emberdesk.exe`. For the browser edition, serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000`. The first screen shows **Focus studio** and **Set a promise**.
+
+## Inside
+
+| Source | Role |
+| --- | --- |
+| `desktop/` | Electron window lifecycle, isolated preload bridge and Windows icon |
+| `engine.js` | Focus, pause, break, check-in and finish transitions |
+| `app.js` | Studio and widget views, serialized local updates, journal and activity |
+| `landscape.js` | Original procedural landscape rendered on Canvas |
+| `sw.js` | Offline web assets |
+| `tests/` | Timer reconciliation, focus accounting and handoff regression tests |
+
+The studio and widget share a local origin. Actions acquire a Web Lock, read the latest saved state and commit a transition. Storage events refresh the other window. Timers use deadlines so minimizing a window does not accumulate interval drift.
+
+See the [development log](docs/dev-log.md) for implementation decisions. To report a bug, open a GitHub issue with the app version, operating system, steps and expected result. Use a fictional promise in screenshots.
+
+**Author:** MDNam – PTIT · [MIT license](LICENSE). The downloadable desktop runtime includes its third-party license notices.

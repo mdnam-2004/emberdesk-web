@@ -1,0 +1,40 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { initial, change, settle, remaining } from "../engine.js";
+test("sleep and reload stop the clock at the planned check-in", () => {
+  const a = initial();
+  change(a, "start", "Ship a sketch", 100);
+  const b = JSON.parse(JSON.stringify(a));
+  assert.ok(settle(b, 9000000));
+  assert.equal(b.session.spent, 1500000);
+  assert.equal(settle(b, 9001000), false);
+  change(b, "resume", null, 9001000);
+  assert.equal(remaining(b.session, 9001000), 1500000);
+});
+test("breaks, pauses and the next-self handoff", () => {
+  const a = initial();
+  change(a, "start", "Read", 100);
+  change(a, "pause", null, 60100);
+  change(a, "break", null, 70100);
+  settle(a, 400000);
+  assert.equal(a.session.mode, "paused");
+  change(a, "resume", null, 500000);
+  change(a, "finish", "Page six", 560000);
+  assert.equal(a.history[0].spent, 120000);
+  assert.equal(a.note, "Page six");
+  assert.equal(a.session, null);
+});
+test("duplicate starts, invalid durations and empty notes preserve state", () => {
+  const a = initial();
+  change(a, "length", -5);
+  assert.equal(a.length, 25);
+  change(a, "length", 10);
+  change(a, "note", "Earlier note");
+  change(a, "start", " ");
+  assert.equal(a.session, null);
+  change(a, "start", "One", 0);
+  change(a, "start", "Two", 100);
+  change(a, "finish", "", 100);
+  assert.equal(a.note, "Earlier note");
+  assert.equal(a.history[0].promise, "One");
+});

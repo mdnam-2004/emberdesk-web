@@ -1,0 +1,17 @@
+{
+  "name": "emberdesk-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "start": "electron .",
+    "package": "electron-packager . Emberdesk --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=desktop/icon.ico --ignore=^/docs --ignore=^/tests --ignore=^/.github"
+  },
+  "license": "MIT",
+  "main": "desktop/main.cjs",
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.7.0"
+  }
+}

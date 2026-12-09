@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f5ed" />
+    <title>Emberdesk · Focus studio</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="manifest" href="app.webmanifest" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="widget.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside>
+        <a href="#studio" class="brand"
+          ><img src="icon.svg" width="36" height="36" alt="" />Emberdesk</a
+        >
+        <nav aria-label="Workspace">
+          <a href="#studio">◉ <span>Focus studio</span></a
+          ><a href="#journal">▤ <span>Session journal</span></a
+          ><a href="#activity">▥ <span>Activity</span></a>
+        </nav>
+        <div class="local">● &nbsp; Local workspace</div>
+      </aside>
+      <main>
+        <header>
+          <span>Workspace <b>/</b> <strong id="location"></strong></span
+          ><time id="today"></time>
+        </header>
+        <section id="studio">
+          <h1>Focus studio<span>.</span></h1>
+          <div class="hero">
+            <canvas id="landscape" aria-hidden="true"></canvas>
+            <div class="hero-copy">
+              <small id="phase">TODAY’S PROMISE</small>
+              <h2 id="headline">What will you<br />show up for?</h2>
+              <button id="primary"></button
+              ><button id="finish" hidden>Finish</button>
+            </div>
+          </div>
+          <div class="cards">
+            <article>
+              <small>SESSION TIMER</small
+              ><strong class="digits" id="clock">25:00</strong>
+              <p id="timerInfo"></p>
+              <label id="presetLabel"
+                >Focus length
+                <select id="preset">
+                  <option value="10">10 min</option>
+                  <option value="25">25 min</option>
+                  <option value="45">45 min</option>
+                  <option value="60">60 min</option>
+                </select></label
+              >
+            </article>
+            <article class="paper">
+              <small>NOTE TO MY NEXT SELF</small>
+              <p id="noteText"></p>
+              <button class="link" id="editNote">Write a note ↗</button>
+            </article>
+          </div>
+        </section>
+        <section id="journal" hidden>
+          <h1>Session journal<span>.</span></h1>
+          <div class="toolbar">
+            <input
+              id="search"
+              type="search"
+              aria-label="Search promises and reflections"
+              placeholder="Search promises and reflections"
+            /><button id="export">Export journal</button>
+          </div>
+          <div id="entries"></div>
+        </section>
+        <section id="activity" hidden>
+          <h1>Your activity<span>.</span></h1>
+          <div class="cards">
+            <article>
+              <small>FOCUS · LAST 7 DAYS</small
+              ><strong class="digits" id="minutes"></strong>
+            </article>
+            <article>
+              <small>SESSIONS · LAST 7 DAYS</small
+              ><strong class="digits" id="count"></strong>
+            </article>
+          </div>
+          <article class="chart">
+            <h2>Last seven days</h2>
+            <div id="bars"></div>
+          </article>
+        </section>
+      </main>
+    </div>
+    <dialog id="dialog">
+      <form id="form">
+        <small>EMBERDESK</small>
+        <h2 id="modalTitle"></h2>
+        <label id="fieldLabel" for="field"></label
+        ><textarea id="field" maxlength="500" rows="4"></textarea>
+        <div class="actions">
+          <button type="button" id="cancel">Cancel</button
+          ><button class="accent" id="submit"></button>
+        </div>
+      </form>
+    </dialog>
+    <div id="status" role="status"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
