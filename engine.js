@@ -1,3 +1,4 @@
+import { early, validReason, tagsOf, idleAction } from "./attention.js";
 import { credit } from "./weekly.js";
 export const initial = () => ({
   length: 25,
@@ -42,6 +43,19 @@ export function settle(state, now) {
 export function change(state, action, value, now = Date.now()) {
   settle(state, now);
   const s = state.session;
+  if (action === "idleRange" || action === "idleChoice") {
+    idleAction(state, action, value, now, credit);
+    return;
+  }
+  if (
+    action === "park" &&
+    s &&
+    value.start === s.start &&
+    value.text.trim()
+  ) {
+    (s.parked ??= []).push(value.text.trim().slice(0, 240));
+    return;
+  }
   if (action === "assignSubject") {
     const e = state.history.find(
       (e) =>
@@ -92,6 +106,7 @@ export function change(state, action, value, now = Date.now()) {
       left = plan[0].minutes * 60000;
     state.session = {
       promise: r.name,
+      tags: tagsOf(r.name + " " + (r.tags || "")),
       subjectId: r.id,
       subjectName: r.name,
       plan,
@@ -148,13 +163,22 @@ export function change(state, action, value, now = Date.now()) {
     s.mode = "focus";
   }
   if (action === "finish") {
+    const reason = typeof value === "object" ? (value.reason ?? "") : "";
+    if (early(s) && !validReason(reason)) return;
     credit(s, now);
     const spent = s.spent;
-    const note = value.trim().slice(0, 500);
+    const note = (typeof value === "object" ? value.note : value)
+      .trim()
+      .slice(0, 500);
     state.history.unshift({
       promise: s.promise,
       subjectId: s.subjectId ?? null,
       subjectName: s.subjectName ?? null,
+      spans: s.spans ?? [],
+      parked: s.parked ?? [],
+      tags: s.tags ?? tagsOf(s.promise),
+      reason,
+      completed: !early(s) || reason === "Finished early",
       byDay: s.byDay ?? {},
       start: s.start,
       end: s.finishedAt ?? now,

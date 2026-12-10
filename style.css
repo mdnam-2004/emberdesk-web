@@ -538,3 +538,41 @@ button:disabled {
 #shareWeek {
   margin-top: 10px;
 }
+#parking,
+#idleReview {
+  margin-top: 20px;
+}
+#studioPark {
+  display: flex;
+  gap: 8px;
+}
+#studioPark input {
+  min-width: 0;
+  flex: 1;
+}
+#shortcutInfo,
+#tagHint {
+  font-size: 13px;
+  color: #58654f;
+}
+#releaseDot {
+  color: #3b6339;
+  font-size: 12px;
+}
+#earlyFinish {
+  margin: 12px 0;
+}
+#reasonWarning {
+  color: #834222;
+}
+#customReason,
+#routineTags {
+  width: 100%;
+  margin: 8px 0;
+}
+#weekly h2:not(:first-of-type) {
+  margin-top: 24px;
+}
+#parkedList li {
+  overflow-wrap: anywhere;
+}

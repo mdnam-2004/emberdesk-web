@@ -1,4 +1,4 @@
-const cacheName = "emberdesk-v1.2.0";
+const cacheName = "emberdesk-v1.3.0";
 const files = [
   "./",
   "index.html",
@@ -6,6 +6,8 @@ const files = [
   "audio.js",
   "custom-sounds.js",
   "weekly.js",
+  "attention.js",
+  "reports.js",
   "weekly-view.js",
   "engine.js",
   "i18n.js",

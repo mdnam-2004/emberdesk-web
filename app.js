@@ -1,3 +1,4 @@
+import { early, validReason } from "./attention.js";
 import { setupWeekly } from "./weekly-view.js";
 import { importClip } from "./custom-sounds.js";
 import { unlockAudio, playCue, cueFor } from "./audio.js";
@@ -79,6 +80,17 @@ function timer() {
 function render() {
   schedule();
   const s = state.session;
+  window.emberdesk?.model({
+    mode: s?.mode ?? "",
+    left: s?.left,
+    until: s?.until,
+    total: s?.plan
+      ? s.plan[s.index].minutes * 60000
+      : s?.mode === "break"
+        ? 300000
+        : state.length * 60000,
+    language: state.language,
+  });
   setLanguage(state.language);
   document.documentElement.lang = state.language;
   document.title = "Emberdesk · " + t("Focus studio");
@@ -105,6 +117,13 @@ function render() {
       ? t(labels[s.mode]) + " · " + (s.index + 1) + "/" + s.plan.length
       : t(labels[s?.mode] || "Focus studio");
   if (compact) {
+    $("parkBtn").hidden = s?.mode !== "focus";
+    $("parkBtn").title = $("parkBtn").ariaLabel = t("Park a thought");
+    $("ghostBtn").title = $("ghostBtn").ariaLabel = t(
+      "Ghost timer · Ctrl+Alt+E to unlock",
+    );
+    $("parkField").placeholder = t("Park a thought");
+    $("parkSend").textContent = t("Save");
     $("quote").textContent = dailyQuote();
     $("expand").ariaLabel = t("Open studio");
     $("closeTiny").ariaLabel = t("Hide widget");
@@ -116,6 +135,36 @@ function render() {
     return;
   }
   translateStatic();
+  const pending = state.idleQueue?.[0];
+  $("idleReview").hidden = !pending;
+  if (pending)
+    $("awayText").textContent =
+      t("Time away") +
+      ": " +
+      Math.round((pending.to - pending.from) / 60000) +
+      " " +
+      t("min") +
+      " · " +
+      t("Focus time to subtract") +
+      ": " +
+      Math.round(pending.ms / 60000) +
+      " " +
+      t("min");
+  const parked = s?.parked ?? (!s ? state.history[0]?.parked : []) ?? [];
+  $("parking").hidden = !s && !parked.length;
+  $("studioPark").hidden = s?.mode !== "focus";
+  $("parkedList").replaceChildren(
+    ...(s?.mode === "focus" || s?.mode === "paused"
+      ? []
+      : parked.map((x) => element("li", x))),
+  );
+
+  if ($("shortcutInfo")?.dataset.available)
+    $("shortcutInfo").textContent = t(
+      $("shortcutInfo").dataset.available === "true"
+        ? "Ctrl+Alt+E recalls the widget and unlocks ghost mode."
+        : "Ctrl+Alt+E is in use. Open the widget from the studio.",
+    );
   $("soundEnabled").checked = state.sound;
   $("language").value = state.language;
   $("today").textContent = new Date().toLocaleDateString(state.language, {
@@ -237,6 +286,14 @@ function journal() {
       label.append(selector);
       card.append(label);
     }
+    if (e.tags?.length) card.append(element("p", e.tags.join(" ")));
+    if (e.reason) card.append(element("p", t(e.reason)));
+    if (e.parked?.length) {
+      const details = element("details", "");
+      details.append(element("summary", t("Parked thoughts")));
+      for (const item of e.parked) details.append(element("p", item));
+      card.append(details);
+    }
     if (e.note) card.append(element("p", e.note));
     list.append(card);
   }
@@ -357,6 +414,12 @@ function promptFor(type) {
   $("field").maxLength = type === "start" ? 160 : 500;
   $("field").required = type === "start";
   $("field").value = type === "note" ? state.note : "";
+  $("earlyFinish").hidden = type !== "finish" || !early(state.session);
+  $("tagHint").hidden = type !== "start";
+  $("reason").value = "";
+  $("customReason").value = "";
+  $("customReason").hidden = true;
+  $("reasonWarning").textContent = "";
   $("dialog").showModal();
   $("field").focus();
 }
@@ -378,14 +441,58 @@ function mainAction() {
       : "resume",
   );
 }
+if (window.emberdesk)
+  window.addEventListener("online", window.emberdesk.online);
+window.emberdesk?.onIdle(async (range) => {
+  await modify("idleRange", range);
+  if (state.idleQueue?.length) {
+    window.emberdesk.open();
+    if (!compact) {
+      location.hash = "studio";
+      $("idleReview").scrollIntoView({ block: "center" });
+    }
+  }
+});
 window.emberdesk?.onCue((kind) => playCue(kind, read().tones));
 if (compact) {
   document.body.classList.add("compact");
   const panel = document.createElement("section");
   panel.id = "tiny";
   panel.innerHTML =
-    '<div class="tinyTop"><img src="icon.svg" alt="" width="19"><small id="tinyPhase"></small><button id="expand" aria-label="Open studio">↗</button><button id="closeTiny" aria-label="Hide widget">×</button></div><strong id="tinyPromise"></strong><div id="quote"></div><div class="tinyBottom"><span id="tinyTime"></span><button id="tinyAction"></button></div>';
+    '<div class="tinyTop"><img src="icon.svg" alt="" width="19"><small id="tinyPhase"></small><button id="parkBtn">＋</button><button id="ghostBtn">◇</button><button id="expand" aria-label="Open studio">↗</button><button id="closeTiny" aria-label="Hide widget">×</button></div><strong id="tinyPromise"></strong><div id="quote"></div><div class="tinyBottom"><span id="tinyTime"></span><button id="tinyAction"></button></div>';
   document.body.replaceChildren(panel, $("status"));
+  const park = element("form", "");
+  park.id = "tinyPark";
+  park.hidden = true;
+  park.innerHTML =
+    '<input id="parkField" maxlength="240" required><button id="parkSend"></button><button type="button" id="parkCancel">×</button>';
+  panel.append(park);
+  let parkedSession;
+  $("parkBtn").onclick = () => {
+    parkedSession = state.session?.start;
+    park.hidden = false;
+    $("parkField").focus();
+  };
+  $("parkCancel").onclick = () => (park.hidden = true);
+  park.onsubmit = async (e) => {
+    e.preventDefault();
+    await modify("park", { start: parkedSession, text: $("parkField").value });
+    park.reset();
+    park.hidden = true;
+  };
+  $("ghostBtn").onclick = window.emberdesk.ghost;
+  window.emberdesk
+    .status()
+    .then((s) => ($("ghostBtn").disabled = !s?.registered));
+  window.emberdesk.onRecall(() => {
+    panel.animate(
+      [
+        { boxShadow: "inset 0 0 0 4px #ffce7b" },
+        { boxShadow: "inset 0 0 0 0 transparent" },
+      ],
+      { duration: 900, iterations: 2 },
+    );
+  });
   $("expand").onclick = window.emberdesk.open;
   $("closeTiny").onclick = window.emberdesk.hide;
   $("tinyAction").onclick = mainAction;
@@ -417,6 +524,37 @@ if (compact) {
     only.onclick = window.emberdesk.only;
     pin.after(only);
   }
+  if (window.emberdesk) {
+    const shortcutInfo = element("p", "");
+    shortcutInfo.id = "shortcutInfo";
+    $("widgetOnly").after(shortcutInfo);
+    window.emberdesk.status().then((info) => {
+      shortcutInfo.dataset.available = String(!!info?.registered);
+      shortcutInfo.textContent = t(
+        info?.registered
+          ? "Ctrl+Alt+E recalls the widget and unlocks ghost mode."
+          : "Ctrl+Alt+E is in use. Open the widget from the studio.",
+      );
+      if (info?.update) $("releaseDot").hidden = false;
+    });
+    window.emberdesk.onRelease(() => ($("releaseDot").hidden = false));
+    $("releaseDot").onclick = window.emberdesk.release;
+  }
+  $("reason").onchange = () => {
+    $("customReason").hidden = $("reason").value !== "other";
+  };
+  $("studioPark").onsubmit = async (e) => {
+    e.preventDefault();
+    const input = e.target.querySelector("input");
+    await modify("park", { start: state.session?.start, text: input.value });
+    input.value = "";
+  };
+  for (const [id, deduct] of [
+    ["keep", false],
+    ["subtract", true],
+  ])
+    $(id).onclick = () =>
+      modify("idleChoice", { from: state.idleQueue?.[0]?.from, deduct });
   renderSounds = setupSoundSettings();
 
   $("previewSound").onclick = () => playCue("transition", state.tones);
@@ -434,7 +572,21 @@ if (compact) {
       $("field").focus();
       return;
     }
-    await modify(mode, $("field").value);
+    let value = $("field").value;
+    if (mode === "finish") {
+      const reason =
+        $("reason").value === "other"
+          ? $("customReason").value.trim()
+          : $("reason").value;
+      if (early(state.session) && !validReason(reason)) {
+        $("reasonWarning").textContent = t(
+          "Choose a reason or write at least five words.",
+        );
+        return;
+      }
+      value = { reason, note: value };
+    }
+    await modify(mode, value);
     $("dialog").close();
     if (mode === "start" && state.session && window.emberdesk)
       window.emberdesk.pin();

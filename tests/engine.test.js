@@ -19,7 +19,7 @@ test("breaks, pauses and the next-self handoff", () => {
   settle(a, 400000);
   assert.equal(a.session.mode, "paused");
   change(a, "resume", null, 500000);
-  change(a, "finish", "Page six", 560000);
+  change(a, "finish", { note: "Page six", reason: "Finished early" }, 560000);
   assert.equal(a.history[0].spent, 120000);
   assert.equal(a.note, "Page six");
   assert.equal(a.session, null);
@@ -34,7 +34,7 @@ test("duplicate starts, invalid durations and empty notes preserve state", () =>
   assert.equal(a.session, null);
   change(a, "start", "One", 0);
   change(a, "start", "Two", 100);
-  change(a, "finish", "", 100);
+  change(a, "finish", { note: "", reason: "Finished early" }, 100);
   assert.equal(a.note, "Earlier note");
   assert.equal(a.history[0].promise, "One");
 });

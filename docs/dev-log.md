@@ -21,3 +21,9 @@ Saved subject identifiers and per-day focus totals let reports handle routine ed
 In one automated Windows x64 packaged run, Electron app metrics summed private bytes across all Emberdesk processes. The median of three samples after a short settling period was 328 MiB for the studio plus widget, 316 MiB after minimizing the studio and 262 MiB in widget-only mode. The last mode released one renderer (six processes to five). This comparison used a fresh profile and one running session. Values vary with hardware, drivers and workload.
 
 Tested the packaged flow for manual subject assignment, switching weeks, exporting the actual report, selecting independent sounds, reloading and playing an imported WAV, and returning from widget-only mode with a paused session intact.
+
+## 2026-12-10 · Native focus tools and portable release
+
+Added a registered Windows recall shortcut, click-through timer, taskbar countdown and status overlays. In an isolated Windows session the shortcut restored the widget after the OS click-through flag was enabled. Verified taskbar API calls and exercised the return prompt with simulated Windows idle readings. The idle review deducts only recorded focus intersections, including when a pause falls inside the away period. Paper study can be kept.
+
+Tested parked thoughts, early-finish reasons, Unicode tags and weekly exports. Project time is divided across tags. Streaks use local completion dates and preserve unknown outcomes in older records. Replaced the ZIP distribution with an electron-builder portable x64 executable.

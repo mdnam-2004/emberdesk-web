@@ -31,7 +31,8 @@
         <header>
           <span>Workspace <b>/</b> <strong id="location"></strong></span>
           <div class="preferences">
-            <time id="today"></time
+            <button id="releaseDot" hidden>● Update available</button
+            ><time id="today"></time
             ><select id="language" aria-label="Language">
               <option value="vi">Tiếng Việt</option>
               <option value="en">English</option>
@@ -70,6 +71,23 @@
               <button class="link" id="editNote">Write a note ↗</button>
             </article>
           </div>
+          <article id="idleReview" hidden>
+            <h2>Time away</h2>
+            <p id="awayText"></p>
+            <button id="subtract">Subtract focus time</button>
+            <button id="keep">Keep it</button>
+          </article>
+          <article id="parking" hidden>
+            <h2>Parked thoughts</h2>
+            <form id="studioPark">
+              <input
+                required
+                maxlength="240"
+                aria-label="Park a thought"
+              /><button>Park a thought</button>
+            </form>
+            <ul id="parkedList"></ul>
+          </article>
           <article class="routines">
             <h2>Study routines</h2>
             <div class="routineTools">
@@ -122,6 +140,13 @@
             <p><span>Total focus</span> · <strong id="weekTotal"></strong></p>
             <div id="weekRows"></div>
             <button id="shareWeek">Download summary</button>
+            <button id="copyMd">Copy Markdown</button>
+            <button id="saveCsv">Download CSV</button>
+            <p id="exportMessage" role="status"></p>
+            <h2>Focus by project tag</h2>
+            <div id="tagChart"></div>
+            <h2>Longest completion streak this week</h2>
+            <div id="streaks"></div>
           </article>
           <div class="cards">
             <article>
@@ -146,6 +171,24 @@
         <h2 id="modalTitle"></h2>
         <label id="fieldLabel" for="field"></label
         ><textarea id="field" maxlength="500" rows="4"></textarea>
+        <p id="tagHint" hidden>Add project tags like #thesis or #english.</p>
+        <div id="earlyFinish" hidden>
+          <label for="reason">Why finish early?</label
+          ><select id="reason">
+            <option value="">Choose a reason</option>
+            <option value="Finished early">Finished early</option>
+            <option value="Interrupted">Interrupted</option>
+            <option value="Lost focus">Lost focus</option>
+            <option value="other">Another reason</option></select
+          ><input
+            id="customReason"
+            hidden
+            maxlength="200"
+            aria-label="Write at least five words"
+            placeholder="Write at least five words"
+          />
+          <p id="reasonWarning" role="status"></p>
+        </div>
         <div class="actions">
           <button type="button" id="cancel">Cancel</button
           ><button class="accent" id="submit"></button>
@@ -157,6 +200,12 @@
         <h2>Study routine</h2>
         <label for="subjectName">Subject</label
         ><input id="subjectName" required maxlength="80" />
+        <label for="routineTags">Project tags</label
+        ><input
+          id="routineTags"
+          maxlength="160"
+          placeholder="#english #thesis"
+        />
         <div class="stepHead"><span>Step type</span><span>Minutes</span></div>
         <div id="steps"></div>
         <button id="addStep" type="button">Add step</button>

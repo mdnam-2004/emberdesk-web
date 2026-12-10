@@ -112,3 +112,24 @@
     line-height: 1;
   }
 }
+.compact #tinyPark {
+  position: absolute;
+  inset: 0;
+  padding: 14px;
+  background: #294034;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  gap: 5px;
+  -webkit-app-region: no-drag;
+}
+.compact #tinyPark input {
+  grid-column: 1/-1;
+  min-width: 0;
+}
+.compact #tinyPark button {
+  border: 1px solid #9aab92;
+}
+.compact #tinyPark[hidden] {
+  display: none;
+}

@@ -17,6 +17,10 @@ export function weekRange(anchor, offset = 0) {
 // Store only one total per local study day, even after repeated pauses.
 export function credit(session, until) {
   if (session.mode !== "focus" || until <= session.since) return;
+  session.spans ??= [];
+  const last = session.spans.at(-1);
+  if (last?.[1] === session.since) last[1] = until;
+  else session.spans.push([session.since, until]);
   session.spent += until - session.since;
   session.byDay ??= {};
   for (let from = session.since; from < until;) {

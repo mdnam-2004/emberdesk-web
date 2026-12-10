@@ -6,7 +6,7 @@ Keep one promise in the corner of your screen. Emberdesk is a local-first focus 
 
 ## Try it
 
-**[Download Emberdesk for Windows x64](https://github.com/mdnam-2004/emberdesk-web/releases/latest)**. Extract the entire ZIP and open `Emberdesk.exe`. Keep the executable and its companion files together. This build is unsigned.
+**[Download Emberdesk for Windows x64](https://github.com/mdnam-2004/emberdesk-web/releases/latest)**. Download and run the single portable EXE from the latest release. Windows may show a SmartScreen prompt because the executable is unsigned. Workspace data stays in the current Windows user profile between upgrades.
 
 **[Open the web studio](https://mdnam-2004.github.io/emberdesk-web/)** to try the timer and journal in a browser. The floating desktop widget requires the Windows app. The web and desktop versions each keep their own workspace.
 
@@ -16,6 +16,18 @@ Keep one promise in the corner of your screen. Emberdesk is a local-first focus 
 4. Leave one sentence for your next session. It stays on the desk after you close and reopen the app.
 
 ![Floating widget with promise, countdown and pause control](docs/images/widget.png)
+
+## Find your way back
+
+- **Recall your promise** with **Ctrl+Alt+E** anywhere in Windows. The widget appears and briefly lights up. Click **◇** in the full widget to turn it into a click-through timer. The same shortcut restores its controls. If another app owns the shortcut, the studio reports the conflict and keeps ghost mode disabled.
+- **Read the taskbar** for remaining time and a status dot. Green means focus, blue means break, gray means paused and amber marks a check-in or finished routine.
+- **Review time away** when you return after at least four minutes without Windows input. Keep the time if you were studying on paper, or subtract just the overlap with credited focus. Breaks and pauses remain excluded. The prompt can be answered later in the studio.
+- **Park a thought** with **＋** on the widget or the studio input. Read the list at the next break, check-in or after finishing. Saved thoughts remain in the session journal.
+- **Close deliberately.** An early finish needs a reason, or a personal explanation of at least five words. Finishing on time and choosing “Finished early” both count toward completion streaks.
+- **Tag a promise or routine** with `#thesis` or `#english`. Activity shows focus time by project and the longest run of completion days in the selected week for each subject or tag. Multi-tag time is split evenly. Older journal entries keep their original completion status as unknown.
+- **Take the week with you.** Copy Markdown for a journal or download a CSV with session-level time, outcomes and reflections. These detailed exports include your written notes. The original text summary remains available for sharing just durations.
+
+The desktop app checks the public GitHub Releases API once per launch when online. A newer stable version adds a link to the studio header. Opening the link takes you to the official release page. Downloading and launching the new EXE is manual.
 
 ## Study by subject
 
@@ -44,7 +56,7 @@ npm test
 npm start
 ```
 
-Run `npm run package` on Windows to produce `dist/Emberdesk-win32-x64/Emberdesk.exe`. For the browser edition, serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000`. The first screen shows **Focus studio** and **Set a promise**.
+Run `npm run package` on Windows to produce a single portable Windows x64 EXE in `dist/` using electron-builder. For the browser edition, serve the repository root with `python -m http.server 8000 --bind 127.0.0.1` and open `http://127.0.0.1:8000`. The first screen shows **Focus studio** and **Set a promise**.
 
 ## Inside
 

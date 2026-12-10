@@ -6,7 +6,11 @@ const {
   Notification,
 } = require("electron");
 const path = require("node:path");
-let main, widget;
+// Keep the workspace directory used by releases before the portable packager.
+if (!app.commandLine.hasSwitch("user-data-dir"))
+  app.setPath("userData", path.join(app.getPath("appData"), "emberdesk-web"));
+app.setAppUserModelId("io.github.mdnam2004.emberdesk");
+let main, widget, native;
 const entry = path.join(__dirname, "..", "index.html");
 function createStudio() {
   main = makeWindow({
@@ -17,6 +21,7 @@ function createStudio() {
     minHeight: 500,
   });
 
+  widget?.setSkipTaskbar(true);
   const win = main;
   win.on("closed", () => {
     if (main === win) {
@@ -29,6 +34,7 @@ function createStudio() {
 function openStudio() {
   if (!main) createStudio();
 
+  if (main.isMinimized()) main.restore();
   main.show();
   main.focus();
 }
@@ -70,6 +76,7 @@ function openWidget() {
     skipTaskbar: true,
     show: false,
   });
+  native?.widgetReady(widget);
   widget.once("ready-to-show", () => widget.showInactive());
   widget.on("closed", () => {
     widget = null;
@@ -83,6 +90,11 @@ else {
   });
   app.whenReady().then(() => {
     createStudio();
+    native = require("./native.cjs").installNative({
+      studio: () => main,
+      widget: () => widget,
+      openWidget,
+    });
     ipcMain.on("cue", (e, kind) => {
       if (
         (e.sender === main?.webContents || e.sender === widget?.webContents) &&
@@ -97,6 +109,8 @@ else {
       const releaseStudio = () => {
         if (main !== studio || !widget || widget.isDestroyed()) return;
         main = null;
+        widget.setSkipTaskbar(false);
+        native.progress();
         studio.destroy();
       };
       if (widget.webContents.isLoadingMainFrame())
@@ -113,7 +127,8 @@ else {
       }
     });
     ipcMain.on("studio", (e) => {
-      if (widget && e.sender === widget.webContents) openStudio();
+      if (e.sender === main?.webContents || e.sender === widget?.webContents)
+        openStudio();
     });
     ipcMain.on("remind", (e, lang) => {
       if (
@@ -133,4 +148,3 @@ else {
     });
   });
 }
-

@@ -58,6 +58,7 @@ export function setupRoutines(getState, modify) {
   function edit(r) {
     editing = r?.id ?? null;
     el("subjectName").value = r?.name ?? "";
+    el("routineTags").value = r?.tags || "";
     rows.replaceChildren();
     for (const step of r?.steps ?? [
       { type: "focus", minutes: 25 },
@@ -113,7 +114,12 @@ export function setupRoutines(getState, modify) {
       return;
     }
     const id = editing ?? crypto.randomUUID();
-    await modify("saveRoutine", { id, name, steps });
+    await modify("saveRoutine", {
+      id,
+      name,
+      steps,
+      tags: el("routineTags").value.trim(),
+    });
     select.value = id;
     render();
     editor.close();
