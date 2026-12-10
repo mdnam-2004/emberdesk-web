@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'none'"
     />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f7f5ed" />
@@ -91,6 +91,10 @@
                 <span>Enable sounds</span></label
               ><button id="previewSound">Preview chimes</button>
             </div>
+            <div id="toneChoices"></div>
+            <p class="hint">
+              Personal clips play locally for up to three seconds.
+            </p>
           </article>
         </section>
         <section id="journal" hidden>
@@ -107,6 +111,18 @@
         </section>
         <section id="activity" hidden>
           <h1>Your activity<span>.</span></h1>
+          <article id="weekly">
+            <small>WEEKLY STUDY REPORT</small>
+            <h2 id="weekLabel"></h2>
+            <div class="routineTools">
+              <button id="weekPrev">Previous week</button
+              ><button id="weekNow">This week</button
+              ><button id="weekNext">Next week</button>
+            </div>
+            <p><span>Total focus</span> · <strong id="weekTotal"></strong></p>
+            <div id="weekRows"></div>
+            <button id="shareWeek">Download summary</button>
+          </article>
           <div class="cards">
             <article>
               <small>FOCUS · LAST 7 DAYS</small

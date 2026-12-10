@@ -498,3 +498,43 @@ button:disabled {
 .soundSettings input {
   accent-color: #36523f;
 }
+#toneChoices {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.toneRow,
+.subjectStat div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.toneRow label {
+  flex: 1;
+  min-width: 160px;
+}
+.toneRow select {
+  max-width: 210px;
+}
+.soundSettings .hint {
+  color: #596151;
+  font-size: 13px;
+}
+.subjectStat {
+  margin: 12px 0;
+}
+.subjectStat div {
+  justify-content: space-between;
+}
+.subjectStat progress {
+  width: 100%;
+  height: 7px;
+  accent-color: #758968;
+}
+#weekly .routineTools {
+  margin: 14px 0;
+}
+#shareWeek {
+  margin-top: 10px;
+}

@@ -1,9 +1,12 @@
-const cacheName = "emberdesk-v1.1.0";
+const cacheName = "emberdesk-v1.2.0";
 const files = [
   "./",
   "index.html",
   "app.js",
   "audio.js",
+  "custom-sounds.js",
+  "weekly.js",
+  "weekly-view.js",
   "engine.js",
   "i18n.js",
   "routines.js",

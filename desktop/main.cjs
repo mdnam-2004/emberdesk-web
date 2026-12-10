@@ -8,7 +8,27 @@ const {
 const path = require("node:path");
 let main, widget;
 const entry = path.join(__dirname, "..", "index.html");
+function createStudio() {
+  main = makeWindow({
+    title: "Emberdesk",
+    width: 1200,
+    height: 820,
+    minWidth: 600,
+    minHeight: 500,
+  });
+
+  const win = main;
+  win.on("closed", () => {
+    if (main === win) {
+      main = null;
+      app.quit();
+    }
+  });
+  win.loadFile(entry);
+}
 function openStudio() {
+  if (!main) createStudio();
+
   main.show();
   main.focus();
 }
@@ -19,6 +39,7 @@ function makeWindow(options) {
     webPreferences: {
       preload: path.join(__dirname, "preload.cjs"),
       backgroundThrottling: false,
+      autoplayPolicy: "no-user-gesture-required",
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
@@ -58,35 +79,45 @@ function openWidget() {
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on("second-instance", () => {
-    if (main) openStudio();
+    openStudio();
   });
   app.whenReady().then(() => {
-    main = makeWindow({
-      title: "Emberdesk",
-      width: 1200,
-      height: 820,
-      minWidth: 600,
-      minHeight: 500,
-    });
+    createStudio();
     ipcMain.on("cue", (e, kind) => {
       if (
-        (e.sender === main.webContents || e.sender === widget?.webContents) &&
+        (e.sender === main?.webContents || e.sender === widget?.webContents) &&
         ["start", "end", "transition"].includes(kind)
       )
-        main.webContents.send("play-cue", kind);
+        (main ?? widget)?.webContents.send("play-cue", kind);
+    });
+    ipcMain.on("only-widget", (e) => {
+      if (!main || e.sender !== main.webContents) return;
+      const studio = main;
+      openWidget();
+      const releaseStudio = () => {
+        if (main !== studio || !widget || widget.isDestroyed()) return;
+        main = null;
+        studio.destroy();
+      };
+      if (widget.webContents.isLoadingMainFrame())
+        widget.webContents.once("did-finish-load", releaseStudio);
+      else releaseStudio();
     });
     ipcMain.on("widget", (e) => {
-      if (e.sender === main.webContents) openWidget();
+      if (e.sender === main?.webContents) openWidget();
     });
     ipcMain.on("hide-widget", (e) => {
-      if (widget && e.sender === widget.webContents) widget.close();
+      if (widget && e.sender === widget.webContents) {
+        if (!main) openStudio();
+        widget.close();
+      }
     });
     ipcMain.on("studio", (e) => {
       if (widget && e.sender === widget.webContents) openStudio();
     });
     ipcMain.on("remind", (e, lang) => {
       if (
-        (e.sender === main.webContents || e.sender === widget?.webContents) &&
+        (e.sender === main?.webContents || e.sender === widget?.webContents) &&
         Notification.isSupported()
       ) {
         const n = new Notification({
@@ -100,7 +131,6 @@ else {
         n.show();
       }
     });
-    main.on("closed", () => app.quit());
-    main.loadFile(entry);
   });
 }
+

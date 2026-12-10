@@ -1,3 +1,4 @@
+import { credit } from "./weekly.js";
 export const initial = () => ({
   length: 25,
   routines: [],
@@ -15,7 +16,7 @@ export function settle(state, now) {
   if (!s || !["focus", "break"].includes(s.mode) || now < s.until) return false;
   if (s.plan) {
     while (s.until <= now) {
-      if (s.mode === "focus") s.spent += s.until - s.since;
+      if (s.mode === "focus") credit(s, s.until);
       if (s.index + 1 === s.plan.length) {
         s.mode = "done";
         s.left = 0;
@@ -32,7 +33,7 @@ export function settle(state, now) {
     return true;
   }
   if (s.mode === "focus") {
-    s.spent += s.until - s.since;
+    credit(s, s.until);
     s.left = 0;
     s.mode = "check";
   } else s.mode = s.left ? "paused" : "check";
@@ -41,6 +42,28 @@ export function settle(state, now) {
 export function change(state, action, value, now = Date.now()) {
   settle(state, now);
   const s = state.session;
+  if (action === "assignSubject") {
+    const e = state.history.find(
+      (e) =>
+        e.start === value.start &&
+        e.end === value.end &&
+        e.promise === value.promise,
+    );
+    const r = state.routines.find((r) => r.id === value.id);
+    if (e && (r || value.id === "")) {
+      e.subjectId = r?.id ?? null;
+      e.subjectName = r?.name ?? null;
+    }
+  }
+  if (
+    action === "tone" &&
+    ["start", "end"].includes(value.slot) &&
+    ["classic", "bell", "wood", "soft", "custom"].includes(value.tone)
+  ) {
+    state.tones = { ...state.tones, [value.slot]: value.tone };
+    if (value.file)
+      state.clipNames = { ...state.clipNames, [value.slot]: value.file };
+  }
   if (action === "sound") state.sound = value === true;
   if (action === "language" && ["vi", "en"].includes(value))
     state.language = value;
@@ -69,6 +92,8 @@ export function change(state, action, value, now = Date.now()) {
       left = plan[0].minutes * 60000;
     state.session = {
       promise: r.name,
+      subjectId: r.id,
+      subjectName: r.name,
       plan,
       index: 0,
       spent: 0,
@@ -82,7 +107,7 @@ export function change(state, action, value, now = Date.now()) {
   if (s?.plan && ["pause", "resume", "break"].includes(action)) {
     if (action === "pause" && ["focus", "break"].includes(s.mode)) {
       s.left = remaining(s, now);
-      if (s.mode === "focus") s.spent += Math.max(0, now - s.since);
+      if (s.mode === "focus") credit(s, now);
       s.mode = "paused";
     } else if (action === "resume" && s.mode === "paused") {
       s.mode = s.plan[s.index].type;
@@ -109,7 +134,7 @@ export function change(state, action, value, now = Date.now()) {
   if (!s) return;
   if (action === "pause" && s.mode === "focus") {
     s.left = remaining(s, now);
-    s.spent += Math.max(0, now - s.since);
+    credit(s, now);
     s.mode = "paused";
   }
   if (action === "break" && ["paused", "check"].includes(s.mode)) {
@@ -123,11 +148,14 @@ export function change(state, action, value, now = Date.now()) {
     s.mode = "focus";
   }
   if (action === "finish") {
-    const spent =
-      s.spent + (s.mode === "focus" ? Math.max(0, now - s.since) : 0);
+    credit(s, now);
+    const spent = s.spent;
     const note = value.trim().slice(0, 500);
     state.history.unshift({
       promise: s.promise,
+      subjectId: s.subjectId ?? null,
+      subjectName: s.subjectName ?? null,
+      byDay: s.byDay ?? {},
       start: s.start,
       end: s.finishedAt ?? now,
       spent,

@@ -13,3 +13,11 @@ Verified the native topmost window flag and exercised start, pause from the widg
 Added English and Vietnamese selection, editable per-subject timer sequences, two locally synthesized chimes, and a resizable Windows widget. Running routines snapshot their steps so later edits preserve the current session. Break minutes are excluded from the journal total. Existing workspaces keep their promises, notes and history.
 
 On Windows, exercised a three-step subject, language switching in both windows, automatic deadlines, audio oscillator scheduling and mute, saving a reflection, and reopening the saved routine. Checked the full widget, the intermediate view and the 100 × 48 timer-only window.
+
+## 2026-12-10 · Weekly review and widget-only mode
+
+Saved subject identifiers and per-day focus totals let reports handle routine edits and sessions that cross midnight. A plain-text report omits individual promises and notes. Personal sound clips are stored separately and loaded on demand. The timer stops scheduling UI refreshes while idle or paused; the studio caches its landscape at a capped pixel density.
+
+In one automated Windows x64 packaged run, Electron app metrics summed private bytes across all Emberdesk processes. The median of three samples after a short settling period was 328 MiB for the studio plus widget, 316 MiB after minimizing the studio and 262 MiB in widget-only mode. The last mode released one renderer (six processes to five). This comparison used a fresh profile and one running session. Values vary with hardware, drivers and workload.
+
+Tested the packaged flow for manual subject assignment, switching weeks, exporting the actual report, selecting independent sounds, reloading and playing an imported WAV, and returning from widget-only mode with a paused session intact.

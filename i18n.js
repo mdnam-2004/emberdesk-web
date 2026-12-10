@@ -1,4 +1,27 @@
 const vi = {
+  "WEEKLY STUDY REPORT": "BÁO CÁO TUẦN",
+  "Weekly study report": "Báo cáo học tập theo tuần",
+  "Previous week": "Tuần trước",
+  "This week": "Tuần này",
+  "Next week": "Tuần sau",
+  "Total focus": "Tổng giờ học",
+  "Download summary": "Tải tóm tắt",
+  Unassigned: "Chưa gán môn",
+  "No saved focus time this week.":
+    "Tuần này chưa có thời gian tập trung đã lưu.",
+  "Start sound": "Âm bắt đầu",
+  "Finish sound": "Âm kết thúc",
+  Classic: "Cổ điển",
+  Bell: "Chuông",
+  Wood: "Gõ gỗ",
+  Soft: "Êm dịu",
+  Listen: "Nghe thử",
+  "Choose audio file": "Chọn tệp âm thanh",
+  "Use a playable audio file up to 5 MB.":
+    "Chọn tệp âm thanh phát được, tối đa 5 MB.",
+  "Personal clips play locally for up to three seconds.":
+    "Âm thanh cá nhân phát trên máy, tối đa ba giây.",
+  "Widget only": "Chỉ dùng cửa sổ nổi",
   "SESSION SOUNDS": "ÂM THANH PHIÊN HỌC",
   "Play a chime when a timer starts or finishes.":
     "Phát chuông khi đồng hồ bắt đầu hoặc kết thúc.",

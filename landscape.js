@@ -2,7 +2,12 @@
 export function paint(canvas) {
   const w = 1100,
     h = 420,
-    dpr = Math.min(devicePixelRatio, 2);
+    dpr = Math.min(devicePixelRatio, 1.25);
+  if (
+    canvas.width === Math.floor(canvas.clientWidth * dpr) &&
+    canvas.height === Math.floor(canvas.clientHeight * dpr)
+  )
+    return;
   canvas.width = canvas.clientWidth * dpr;
   canvas.height = canvas.clientHeight * dpr;
   const g = canvas.getContext("2d");

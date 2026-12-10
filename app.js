@@ -1,3 +1,5 @@
+import { setupWeekly } from "./weekly-view.js";
+import { importClip } from "./custom-sounds.js";
 import { unlockAudio, playCue, cueFor } from "./audio.js";
 import { setLanguage, t, bindStatic, dailyQuote } from "./i18n.js";
 import { setupRoutines } from "./routines.js";
@@ -16,8 +18,10 @@ const read = () => ({
 let state = read(),
   mode = "",
   toastTimer;
-const translateStatic = bindStatic();
-let renderRoutines = () => {};
+const translateStatic = compact ? () => {} : bindStatic();
+let renderRoutines = () => {},
+  renderWeekly = () => {},
+  renderSounds = () => {};
 function notice(text) {
   $("status").textContent = text;
   clearTimeout(toastTimer);
@@ -37,7 +41,7 @@ async function modify(action, value) {
     const cue = cueFor(before, state.session);
     if (cue && state.sound) {
       if (window.emberdesk) window.emberdesk.cue(cue);
-      else playCue(cue);
+      else playCue(cue, state.tones);
     }
     render();
   };
@@ -66,13 +70,14 @@ const fmt = (ms) => {
 function timer() {
   const s = state.session;
   const time = fmt(s ? remaining(s, Date.now()) : state.length * 60000);
-  $("clock").textContent = time;
-  if (compact) $("tinyTime").textContent = time;
+  const counter = $(compact ? "tinyTime" : "clock");
+  if (counter.textContent !== time) counter.textContent = time;
   if (s && ["focus", "break"].includes(s.mode) && Date.now() >= s.until) {
     modify("tick");
   }
 }
 function render() {
+  schedule();
   const s = state.session;
   setLanguage(state.language);
   document.documentElement.lang = state.language;
@@ -124,6 +129,8 @@ function render() {
   );
   for (const o of $("preset").options) o.textContent = o.value + " " + t("min");
   renderRoutines();
+  renderSounds();
+  if (window.emberdesk) $("widgetOnly").textContent = t("Widget only");
   $("headline").textContent = s?.promise || t("What will you show up for?");
   $("phase").textContent = (s ? phase : t("Today’s promise")).toLocaleUpperCase(
     state.language,
@@ -212,11 +219,30 @@ function journal() {
       ),
       element("h2", e.promise),
     );
+    if (state.routines.length || e.subjectId) {
+      const label = element("label", t("Subject"));
+      const selector = document.createElement("select");
+      selector.add(new Option(t("Unassigned"), ""));
+      for (const r of state.routines) selector.add(new Option(r.name, r.id));
+      if (e.subjectId && !state.routines.some((r) => r.id === e.subjectId))
+        selector.add(new Option(e.subjectName, e.subjectId));
+      selector.value = e.subjectId ?? "";
+      selector.onchange = () =>
+        modify("assignSubject", {
+          start: e.start,
+          end: e.end,
+          promise: e.promise,
+          id: selector.value,
+        });
+      label.append(selector);
+      card.append(label);
+    }
     if (e.note) card.append(element("p", e.note));
     list.append(card);
   }
 }
 function activity() {
+  renderWeekly();
   const bars = $("bars");
   bars.replaceChildren();
   const days = Array.from({ length: 7 }, (_, i) => {
@@ -252,6 +278,59 @@ function activity() {
     );
     bars.append(bar);
   }
+}
+function setupSoundSettings() {
+  const updates = [];
+  for (const slot of ["start", "end"]) {
+    const label = element("label", ""),
+      title = element("span", ""),
+      select = element("select", "");
+    select.id = slot + "Tone";
+    label.append(title, select);
+    const listen = element("button", ""),
+      upload = element("button", ""),
+      input = element("input", "");
+    input.type = "file";
+    input.accept = "audio/*";
+    input.hidden = true;
+    input.id = slot + "File";
+    const box = element("div", "");
+    box.className = "toneRow";
+    box.append(label, listen, upload, input);
+    $("toneChoices").append(box);
+    listen.onclick = () => playCue(slot, state.tones);
+    upload.onclick = () => input.click();
+    select.onchange = () => modify("tone", { slot, tone: select.value });
+    input.onchange = async () => {
+      const file = input.files[0];
+      if (!file) return;
+      try {
+        await importClip(slot, file);
+        await modify("tone", { slot, tone: "custom", file: file.name });
+      } catch {
+        notice(t("Use a playable audio file up to 5 MB."));
+      } finally {
+        input.value = "";
+      }
+    };
+    updates.push(() => {
+      title.textContent = t(slot === "start" ? "Start sound" : "Finish sound");
+      select.replaceChildren();
+      for (const [v, k] of [
+        ["classic", "Classic"],
+        ["bell", "Bell"],
+        ["wood", "Wood"],
+        ["soft", "Soft"],
+      ])
+        select.add(new Option(t(k), v));
+      if (state.clipNames?.[slot])
+        select.add(new Option(state.clipNames[slot], "custom"));
+      select.value = state.tones?.[slot] ?? "classic";
+      listen.textContent = t("Listen");
+      upload.textContent = t("Choose audio file");
+    });
+  }
+  return () => updates.forEach((update) => update());
 }
 function promptFor(type) {
   mode = type;
@@ -299,13 +378,14 @@ function mainAction() {
       : "resume",
   );
 }
+window.emberdesk?.onCue((kind) => playCue(kind, read().tones));
 if (compact) {
   document.body.classList.add("compact");
   const panel = document.createElement("section");
   panel.id = "tiny";
   panel.innerHTML =
     '<div class="tinyTop"><img src="icon.svg" alt="" width="19"><small id="tinyPhase"></small><button id="expand" aria-label="Open studio">↗</button><button id="closeTiny" aria-label="Hide widget">×</button></div><strong id="tinyPromise"></strong><div id="quote"></div><div class="tinyBottom"><span id="tinyTime"></span><button id="tinyAction"></button></div>';
-  document.body.prepend(panel);
+  document.body.replaceChildren(panel, $("status"));
   $("expand").onclick = window.emberdesk.open;
   $("closeTiny").onclick = window.emberdesk.hide;
   $("tinyAction").onclick = mainAction;
@@ -329,8 +409,17 @@ if (compact) {
   $("presetLabel").after(pin);
   window.addEventListener("pointerdown", unlockAudio, { once: true });
   window.addEventListener("keydown", unlockAudio, { once: true });
-  window.emberdesk?.onCue(playCue);
-  $("previewSound").onclick = () => playCue("transition");
+  renderWeekly = setupWeekly(() => state);
+  if (window.emberdesk) {
+    const only = element("button", "Widget only");
+    only.id = "widgetOnly";
+    only.className = "pin";
+    only.onclick = window.emberdesk.only;
+    pin.after(only);
+  }
+  renderSounds = setupSoundSettings();
+
+  $("previewSound").onclick = () => playCue("transition", state.tones);
   $("soundEnabled").onchange = (e) => modify("sound", e.target.checked);
   renderRoutines = setupRoutines(() => state, modify);
   $("language").onchange = (e) => modify("language", e.target.value);
@@ -378,5 +467,18 @@ window.addEventListener("storage", (e) => {
     render();
   }
 });
+let tickHandle;
 render();
-setInterval(timer, 500);
+function schedule() {
+  clearTimeout(tickHandle);
+  if (!["focus", "break"].includes(state.session?.mode)) return;
+  const left = state.session.until - Date.now();
+  tickHandle = setTimeout(
+    () => {
+      timer();
+      schedule();
+    },
+    left <= 0 ? 250 : Math.min(1000, left),
+  );
+}
+schedule();

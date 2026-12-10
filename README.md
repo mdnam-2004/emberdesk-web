@@ -63,3 +63,11 @@ See the [development log](docs/dev-log.md) for implementation decisions. To repo
 
 **Author:** MDNam – PTIT · [MIT license](LICENSE). The downloadable desktop runtime includes its third-party license notices.
 ![Minimal timer-only widget](docs/images/timer-only.png)
+
+## Review your week
+
+Open **Activity** for a Monday–Sunday breakdown of saved focus time by subject. Move between weeks or download a plain-text summary to share. The report includes subject names and durations only. New sessions split at local midnight and exclude pauses and breaks. Older entries use their finish date. Use the subject selector in **Session journal** to label older entries or independent promises. Renaming a routine keeps its totals together.
+
+Choose separate **Start sound** and **Finish sound** presets, or import one local audio file per cue (up to 5 MB). Imported clips stay in IndexedDB on this device. Each playback lasts up to three seconds. The built-in classic cue is the fallback if a chosen clip cannot play.
+
+On Windows, click **Widget only** to release the studio renderer while keeping the timer and cues active. Click the widget arrow to restore the studio. Resizing the widget larger reveals the arrow if you are in the timer-only layout. For memory measurements see the [development log](docs/dev-log.md).

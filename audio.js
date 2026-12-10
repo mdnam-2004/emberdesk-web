@@ -1,3 +1,4 @@
+import { playClip } from "./custom-sounds.js";
 // Original two-note signals, generated locally and faded to avoid clicks.
 let context;
 export function unlockAudio() {
@@ -8,7 +9,25 @@ export function unlockAudio() {
     /* Audio output is optional. */
   }
 }
-export async function playCue(kind) {
+export async function playCue(kind, tones = {}) {
+  if (kind === "transition") {
+    await playCue("end", tones);
+    await new Promise((resolve) =>
+      setTimeout(resolve, tones.end === "custom" ? 100 : 540),
+    );
+    await playCue("start", tones);
+    return;
+  }
+  const voice = tones[kind] || "classic";
+  if (voice === "custom") {
+    try {
+      await playClip(kind);
+      return;
+    } catch {
+      /* Use the built-in chime when playback is unavailable. */
+    }
+  }
+
   unlockAudio();
   if (!context) return;
   if (context.state === "suspended") {
@@ -24,7 +43,7 @@ export async function playCue(kind) {
       const start = context.currentTime + offset + i * 0.14;
       const osc = context.createOscillator(),
         gain = context.createGain();
-      osc.type = "sine";
+      osc.type = voice === "wood" ? "triangle" : "sine";
       osc.frequency.value = f;
       gain.gain.setValueAtTime(0.0001, start);
       gain.gain.exponentialRampToValueAtTime(0.13, start + 0.025);
@@ -39,9 +58,12 @@ export async function playCue(kind) {
       };
     });
   };
-  if (kind === "end" || kind === "transition") melody([784, 523.25], 0.02);
-  if (kind === "start" || kind === "transition")
-    melody([523.25, 784], kind === "transition" ? 0.56 : 0.02);
+  const pair = {
+    bell: [659.25, 987.77],
+    wood: [261.63, 392],
+    soft: [392, 493.88],
+  }[voice] ?? [523.25, 784];
+  melody(kind === "end" ? [...pair].reverse() : pair, 0.02);
 }
 export function cueFor(before, after) {
   if (!before && after) return "start";
