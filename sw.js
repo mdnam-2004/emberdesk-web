@@ -1,4 +1,4 @@
-const cacheName = "emberdesk-v1.3.0";
+const cacheName = "emberdesk-v1.3.0-font-1";
 const files = [
   "./",
   "index.html",

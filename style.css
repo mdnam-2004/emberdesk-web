@@ -3,6 +3,7 @@
 }
 :root {
   color-scheme: light;
+  --font-serif: "Times New Roman", "Liberation Serif", serif;
   --ink: #282d25;
   --green: #263c31;
   --cream: #f7f5ed;
@@ -120,7 +121,7 @@ header b {
 }
 h1,
 h2 {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-serif);
   font-weight: normal;
   line-height: 1.08;
 }
@@ -217,8 +218,7 @@ article p {
 }
 .paper p {
   font:
-    23px/1.45 Georgia,
-    serif;
+    23px/1.45 var(--font-serif);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   margin: 19px 0;
