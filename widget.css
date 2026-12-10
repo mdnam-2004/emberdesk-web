@@ -67,3 +67,48 @@
   font-size: 12px;
   padding: 3px 10px;
 }
+#quote {
+  color: #e4d5b5;
+  font:
+    italic 14px/1.3 Georgia,
+    serif;
+  margin: 1px 0 7px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.compact #tiny {
+  border-radius: 8px;
+  overflow: hidden;
+}
+@media (max-height: 143px), (max-width: 274px) {
+  #tiny #quote {
+    display: none;
+  }
+}
+@media (max-height: 113px), (max-width: 235px) {
+  #tiny .tinyTop {
+    display: none;
+  }
+  .compact #tinyPromise {
+    font-size: 17px;
+    margin: 0 0 4px;
+  }
+}
+@media (max-height: 85px), (max-width: 180px) {
+  #tiny #tinyPromise,
+  #tiny .tinyTop,
+  #tiny #quote,
+  #tiny #tinyAction {
+    display: none;
+  }
+  .compact #tiny {
+    display: grid;
+    place-items: center;
+    padding: 2px;
+  }
+  .tinyBottom span {
+    font-size: clamp(20px, 15vw, 32px);
+    line-height: 1;
+  }
+}

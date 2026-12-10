@@ -37,12 +37,14 @@ function openWidget() {
   const area = screen.getDisplayMatching(main.getBounds()).workArea;
   widget = makeWindow({
     title: "Emberdesk · Floating focus",
-    width: 316,
-    height: 126,
-    x: area.x + area.width - 332,
-    y: area.y + area.height - 142,
+    width: 328,
+    minWidth: 100,
+    minHeight: 48,
+    height: 158,
+    x: area.x + area.width - 344,
+    y: area.y + area.height - 174,
     frame: false,
-    resizable: false,
+    resizable: true,
     alwaysOnTop: true,
     skipTaskbar: true,
     show: false,
@@ -66,6 +68,13 @@ else {
       minWidth: 600,
       minHeight: 500,
     });
+    ipcMain.on("cue", (e, kind) => {
+      if (
+        (e.sender === main.webContents || e.sender === widget?.webContents) &&
+        ["start", "end", "transition"].includes(kind)
+      )
+        main.webContents.send("play-cue", kind);
+    });
     ipcMain.on("widget", (e) => {
       if (e.sender === main.webContents) openWidget();
     });
@@ -75,11 +84,17 @@ else {
     ipcMain.on("studio", (e) => {
       if (widget && e.sender === widget.webContents) openStudio();
     });
-    ipcMain.on("remind", (e) => {
-      if (e.sender === main.webContents && Notification.isSupported()) {
+    ipcMain.on("remind", (e, lang) => {
+      if (
+        (e.sender === main.webContents || e.sender === widget?.webContents) &&
+        Notification.isSupported()
+      ) {
         const n = new Notification({
           title: "Emberdesk",
-          body: "Time to check in with your promise.",
+          body:
+            lang === "vi"
+              ? "Đồng hồ đã hết giờ. Hãy xem lại phiên của bạn."
+              : "Your timer reached a transition. Check your session.",
         });
         n.on("click", openStudio);
         n.show();

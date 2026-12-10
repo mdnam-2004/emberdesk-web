@@ -1,3 +1,6 @@
+import { unlockAudio, playCue, cueFor } from "./audio.js";
+import { setLanguage, t, bindStatic, dailyQuote } from "./i18n.js";
+import { setupRoutines } from "./routines.js";
 import { initial, change, remaining, settle } from "./engine.js";
 import { paint } from "./landscape.js";
 const $ = (id) => document.getElementById(id);
@@ -5,10 +8,16 @@ const key = "emberdesk.workspace.v1";
 const compact =
   new URLSearchParams(location.search).get("view") === "widget" &&
   !!window.emberdesk;
-const read = () => JSON.parse(localStorage.getItem(key) || "null") || initial();
+const read = () => ({
+  ...initial(),
+  language: navigator.language.startsWith("vi") ? "vi" : "en",
+  ...JSON.parse(localStorage.getItem(key) || "null"),
+});
 let state = read(),
   mode = "",
   toastTimer;
+const translateStatic = bindStatic();
+let renderRoutines = () => {};
 function notice(text) {
   $("status").textContent = text;
   clearTimeout(toastTimer);
@@ -19,17 +28,24 @@ function notice(text) {
 async function modify(action, value) {
   const apply = () => {
     state = read();
+    const before = state.session ? { ...state.session } : null;
     if (action === "tick") {
       if (!settle(state, Date.now())) return;
+      window.emberdesk?.remind(state.language);
     } else change(state, action, value);
     localStorage.setItem(key, JSON.stringify(state));
+    const cue = cueFor(before, state.session);
+    if (cue && state.sound) {
+      if (window.emberdesk) window.emberdesk.cue(cue);
+      else playCue(cue);
+    }
     render();
   };
   try {
     if (navigator.locks) await navigator.locks.request(key, apply);
     else apply();
   } catch {
-    notice("Could not save changes. Check available device storage.");
+    notice(t("Could not save changes. Check available device storage."));
     state = read();
     render();
   }
@@ -53,45 +69,83 @@ function timer() {
   $("clock").textContent = time;
   if (compact) $("tinyTime").textContent = time;
   if (s && ["focus", "break"].includes(s.mode) && Date.now() >= s.until) {
-    if (!compact && window.emberdesk) window.emberdesk.remind();
     modify("tick");
   }
 }
 function render() {
   const s = state.session;
+  setLanguage(state.language);
+  document.documentElement.lang = state.language;
+  document.title = "Emberdesk · " + t("Focus studio");
   const labels = {
+    done: "Routine complete",
     focus: "In focus",
     paused: "Paused",
     break: "On a break",
     check: "Time to check in",
   };
-  const action = s
-    ? s.mode === "focus"
-      ? "Pause"
-      : "Resume focus"
-    : "Set a promise";
+  const action = s?.plan
+    ? s.mode === "done"
+      ? "Save reflection"
+      : s.mode === "paused"
+        ? "Resume"
+        : "Pause"
+    : s
+      ? s.mode === "focus"
+        ? "Pause"
+        : "Resume focus"
+      : "Set a promise";
+  const phase =
+    s?.plan && s.mode !== "done"
+      ? t(labels[s.mode]) + " · " + (s.index + 1) + "/" + s.plan.length
+      : t(labels[s?.mode] || "Focus studio");
   if (compact) {
-    $("tinyPromise").textContent = s?.promise || "Ready for your next promise";
-    $("tinyPhase").textContent = labels[s?.mode] || "Focus studio";
-    $("tinyAction").textContent = s ? action : "Open studio";
+    $("quote").textContent = dailyQuote();
+    $("expand").ariaLabel = t("Open studio");
+    $("closeTiny").ariaLabel = t("Hide widget");
+    $("tinyPromise").textContent =
+      s?.promise || t("Ready for your next promise");
+    $("tinyPhase").textContent = phase;
+    $("tinyAction").textContent = t(s ? action : "Open studio");
     timer();
     return;
   }
-  $("headline").textContent = s?.promise || "What will you show up for?";
-  $("phase").textContent = (labels[s?.mode] || "Today’s promise").toUpperCase();
-  $("primary").textContent = action;
-  $("finish").hidden = !s;
-  $("takeBreak").hidden = !s || !["paused", "check"].includes(s.mode);
+  translateStatic();
+  $("soundEnabled").checked = state.sound;
+  $("language").value = state.language;
+  $("today").textContent = new Date().toLocaleDateString(state.language, {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  });
+  $("takeBreak").textContent = t("Take 5 min");
+  document.querySelector(".pin").textContent = t(
+    window.emberdesk ? "↗  Float widget" : "Get desktop widget ↗",
+  );
+  for (const o of $("preset").options) o.textContent = o.value + " " + t("min");
+  renderRoutines();
+  $("headline").textContent = s?.promise || t("What will you show up for?");
+  $("phase").textContent = (s ? phase : t("Today’s promise")).toLocaleUpperCase(
+    state.language,
+  );
+  $("primary").textContent = t(action);
+  $("finish").hidden = !s || s.mode === "done";
+  $("takeBreak").hidden =
+    !s || !!s.plan || !["paused", "check"].includes(s.mode);
   $("noteText").textContent =
-    state.note || "Leave a few words about where to pick up next time.";
-  $("editNote").textContent = state.note ? "Edit note ↗" : "Write a note ↗";
+    state.note || t("Leave a few words about where to pick up next time.");
+  $("editNote").textContent = state.note
+    ? t("Edit note ↗")
+    : t("Write a note ↗");
   $("presetLabel").hidden = !!s;
   $("preset").value = state.length;
   $("timerInfo").textContent = s
-    ? s.mode === "check"
-      ? "Continue, take a break, or finish this session."
-      : labels[s.mode]
-    : "Ready when you are.";
+    ? s.mode === "done"
+      ? t("Routine finished. Save a reflection when you are ready.")
+      : s.mode === "check"
+        ? t("Continue, take a break, or finish this session.")
+        : phase
+    : t("Ready when you are.");
   timer();
   route();
 }
@@ -105,11 +159,13 @@ function route() {
     if (a.hash === "#" + page) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   });
-  $("location").textContent = {
-    studio: "Focus studio",
-    journal: "Session journal",
-    activity: "Activity",
-  }[page];
+  $("location").textContent = t(
+    {
+      studio: "Focus studio",
+      journal: "Session journal",
+      activity: "Activity",
+    }[page],
+  );
   if (page === "journal") journal();
   if (page === "activity") activity();
   if (page === "studio") paint($("landscape"));
@@ -124,12 +180,17 @@ function journal() {
   if (!matches.length) {
     const card = element("article", "");
     card.append(
-      element("h2", q ? "No matching sessions" : "Your first page is waiting."),
+      element(
+        "h2",
+        q ? t("No matching sessions") : t("Your first page is waiting."),
+      ),
       element(
         "p",
         q
-          ? "Try another word from your promise or note."
-          : "Finish a focus session to see your promise, time and reflection here.",
+          ? t("Try another word from your promise or note.")
+          : t(
+              "Finish a focus session to see your promise, time and reflection here.",
+            ),
       ),
     );
     list.append(card);
@@ -139,14 +200,15 @@ function journal() {
     card.append(
       element(
         "small",
-        new Date(e.end).toLocaleDateString("en", {
+        new Date(e.end).toLocaleDateString(state.language, {
           month: "short",
           day: "numeric",
           year: "numeric",
         }) +
           " · " +
           Math.round(e.spent / 60000) +
-          " min",
+          " " +
+          t("min"),
       ),
       element("h2", e.promise),
     );
@@ -173,7 +235,7 @@ function activity() {
   }
   $("count").textContent = days.reduce((a, d) => a + d.count, 0);
   $("minutes").textContent =
-    Math.round(days.reduce((a, d) => a + d.minutes, 0)) + " min";
+    Math.round(days.reduce((a, d) => a + d.minutes, 0)) + " " + t("min");
   const max = Math.max(1, ...days.map((d) => d.minutes));
   for (const d of days) {
     const bar = element("div", "");
@@ -181,9 +243,12 @@ function activity() {
     const line = element("i", "");
     line.style.height = (d.minutes / max) * 110 + "px";
     bar.append(
-      element("span", Math.round(d.minutes) + "m"),
+      element("span", Math.round(d.minutes) + " " + t("min")),
       line,
-      element("span", d.date.toLocaleDateString("en", { weekday: "short" })),
+      element(
+        "span",
+        d.date.toLocaleDateString(state.language, { weekday: "short" }),
+      ),
     );
     bars.append(bar);
   }
@@ -207,9 +272,9 @@ function promptFor(type) {
       "Save note",
     ],
   }[type];
-  $("modalTitle").textContent = settings[0];
-  $("fieldLabel").textContent = settings[1];
-  $("submit").textContent = settings[2];
+  $("modalTitle").textContent = t(settings[0]);
+  $("fieldLabel").textContent = t(settings[1]);
+  $("submit").textContent = t(settings[2]);
   $("field").maxLength = type === "start" ? 160 : 500;
   $("field").required = type === "start";
   $("field").value = type === "note" ? state.note : "";
@@ -222,20 +287,30 @@ function mainAction() {
     else promptFor("start");
     return;
   }
-  modify(state.session.mode === "focus" ? "pause" : "resume");
+  if (state.session.mode === "done") {
+    if (compact) window.emberdesk.open();
+    else promptFor("finish");
+    return;
+  }
+  modify(
+    state.session.mode === "focus" ||
+      (state.session.plan && state.session.mode === "break")
+      ? "pause"
+      : "resume",
+  );
 }
 if (compact) {
   document.body.classList.add("compact");
   const panel = document.createElement("section");
   panel.id = "tiny";
   panel.innerHTML =
-    '<div class="tinyTop"><img src="icon.svg" alt="" width="19"><small id="tinyPhase"></small><button id="expand" aria-label="Open studio">↗</button><button id="closeTiny" aria-label="Hide widget">×</button></div><strong id="tinyPromise"></strong><div class="tinyBottom"><span id="tinyTime"></span><button id="tinyAction"></button></div>';
+    '<div class="tinyTop"><img src="icon.svg" alt="" width="19"><small id="tinyPhase"></small><button id="expand" aria-label="Open studio">↗</button><button id="closeTiny" aria-label="Hide widget">×</button></div><strong id="tinyPromise"></strong><div id="quote"></div><div class="tinyBottom"><span id="tinyTime"></span><button id="tinyAction"></button></div>';
   document.body.prepend(panel);
   $("expand").onclick = window.emberdesk.open;
   $("closeTiny").onclick = window.emberdesk.hide;
   $("tinyAction").onclick = mainAction;
 } else {
-  $("today").textContent = new Date().toLocaleDateString("en", {
+  $("today").textContent = new Date().toLocaleDateString(state.language, {
     weekday: "long",
     month: "short",
     day: "numeric",
@@ -252,6 +327,13 @@ if (compact) {
   if (window.emberdesk) pin.onclick = window.emberdesk.pin;
   else pin.href = "https://github.com/mdnam-2004/emberdesk-web/releases/latest";
   $("presetLabel").after(pin);
+  window.addEventListener("pointerdown", unlockAudio, { once: true });
+  window.addEventListener("keydown", unlockAudio, { once: true });
+  window.emberdesk?.onCue(playCue);
+  $("previewSound").onclick = () => playCue("transition");
+  $("soundEnabled").onchange = (e) => modify("sound", e.target.checked);
+  renderRoutines = setupRoutines(() => state, modify);
+  $("language").onchange = (e) => modify("language", e.target.value);
   $("primary").onclick = mainAction;
   $("finish").onclick = () => promptFor("finish");
   $("editNote").onclick = () => promptFor("note");
@@ -288,7 +370,7 @@ if (compact) {
   if (location.protocol !== "file:" && "serviceWorker" in navigator)
     navigator.serviceWorker
       .register("./sw.js")
-      .catch(() => notice("Offline mode is unavailable in this browser."));
+      .catch(() => notice(t("Offline mode is unavailable in this browser.")));
 }
 window.addEventListener("storage", (e) => {
   if (e.key === key) {

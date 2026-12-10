@@ -406,3 +406,95 @@ textarea {
     font-size: 11px;
   }
 }
+.preferences,
+.routineTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.preferences select,
+.routineTools select,
+.stepRow select {
+  margin: 0;
+}
+.routines {
+  margin-top: 18px;
+}
+.routines h2 {
+  margin: 0 0 16px;
+}
+#sequence {
+  margin: 16px 0 0;
+  color: #4c5e4f;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+#routineDialog {
+  width: min(510px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+}
+#subjectName {
+  width: 100%;
+  margin: 6px 0 18px;
+}
+.stepHead,
+.stepRow {
+  display: grid;
+  grid-template-columns: minmax(70px, 1fr) 72px repeat(3, 32px);
+  gap: 5px;
+  align-items: center;
+}
+.stepHead {
+  font-size: 12px;
+  color: #596051;
+  margin: 6px 0;
+}
+.stepRow {
+  margin: 6px 0;
+}
+.stepRow input,
+.stepRow select {
+  min-width: 0;
+  width: 100%;
+}
+.stepRow button {
+  padding: 4px;
+}
+#addStep {
+  margin-top: 8px;
+}
+#routineWarning {
+  color: #8a4023;
+}
+@media (max-width: 560px) {
+  header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .preferences time {
+    display: none;
+  }
+}
+.soundSettings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.soundSettings p {
+  margin: 6px 0;
+}
+.soundSettings label {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+}
+.soundSettings input {
+  accent-color: #36523f;
+}

@@ -17,6 +17,12 @@ Keep one promise in the corner of your screen. Emberdesk is a local-first focus 
 
 ![Floating widget with promise, countdown and pause control](docs/images/widget.png)
 
+## Study by subject
+
+Choose **English** or **Tiếng Việt** at the top of the studio. Under **Study routines**, create a subject and arrange focus or break steps of 1–240 minutes each. Reorder the steps with the arrows. Select the subject to preview and start its sequence. The studio and widget show the current step, and each timer advances automatically. At the end, save a reflection to add the session to your journal. Editing a subject applies to future sessions.
+
+Drag the edge or corner of the Windows widget to resize it. The full view adds a daily encouragement. Smaller sizes hide the quote and title, down to a timer-only view. Enlarge it again to recover the controls. Rising and falling chimes mark starts and finishes. Preview or mute them under **Session sounds**. The web edition needs an open tab for timely sound and some browsers throttle background tabs.
+
 ## What stays on your desk
 
 - **Focus sessions** with 10, 25, 45 or 60 minute intervals. Time spent paused or on a break stays out of your focus total.
@@ -26,7 +32,7 @@ Keep one promise in the corner of your screen. Emberdesk is a local-first focus 
 - **Seven days of activity** grouped by the local date each session finished.
 - **Offline use.** The Windows app runs locally. The web edition caches its interface after the first successful online visit.
 
-No account is required. Workspace data lives in the local app or browser profile. Clearing that profile removes the workspace. Journal exports contain your promises and reflections in plain text. Closing the desktop studio exits the widget too. The timer reconciles elapsed time at the next launch and caps focus credit at the planned check-in. Desktop notifications depend on Windows notification settings.
+No account is required. Workspace data lives in the local app or browser profile. Clearing that profile removes the workspace. Journal exports contain your promises and reflections in plain text. Closing the desktop studio exits the widget too. The timer reconciles elapsed time at the next launch. A single promise stops at check-in. A subject routine advances through its scheduled deadlines, counting scheduled focus time until its final step. Desktop notifications depend on Windows notification settings.
 
 ## Run from source
 
@@ -56,3 +62,4 @@ The studio and widget share a local origin. Actions acquire a Web Lock, read the
 See the [development log](docs/dev-log.md) for implementation decisions. To report a bug, open a GitHub issue with the app version, operating system, steps and expected result. Use a fictional promise in screenshots.
 
 **Author:** MDNam – PTIT · [MIT license](LICENSE). The downloadable desktop runtime includes its third-party license notices.
+![Minimal timer-only widget](docs/images/timer-only.png)

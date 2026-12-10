@@ -29,8 +29,14 @@
       </aside>
       <main>
         <header>
-          <span>Workspace <b>/</b> <strong id="location"></strong></span
-          ><time id="today"></time>
+          <span>Workspace <b>/</b> <strong id="location"></strong></span>
+          <div class="preferences">
+            <time id="today"></time
+            ><select id="language" aria-label="Language">
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">English</option>
+            </select>
+          </div>
         </header>
         <section id="studio">
           <h1>Focus studio<span>.</span></h1>
@@ -64,6 +70,28 @@
               <button class="link" id="editNote">Write a note ↗</button>
             </article>
           </div>
+          <article class="routines">
+            <h2>Study routines</h2>
+            <div class="routineTools">
+              <select id="subjectSelect" aria-label="Choose a subject"></select
+              ><button id="startRoutine" class="accent">Start routine</button
+              ><button id="editRoutine">Edit routine</button
+              ><button id="newRoutine">New routine</button>
+            </div>
+            <p id="sequence"></p>
+          </article>
+          <article class="soundSettings">
+            <div>
+              <small>SESSION SOUNDS</small>
+              <p>Play a chime when a timer starts or finishes.</p>
+            </div>
+            <div class="routineTools">
+              <label
+                ><input type="checkbox" id="soundEnabled" />
+                <span>Enable sounds</span></label
+              ><button id="previewSound">Preview chimes</button>
+            </div>
+          </article>
         </section>
         <section id="journal" hidden>
           <h1>Session journal<span>.</span></h1>
@@ -105,6 +133,22 @@
         <div class="actions">
           <button type="button" id="cancel">Cancel</button
           ><button class="accent" id="submit"></button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="routineDialog">
+      <form id="routineForm">
+        <h2>Study routine</h2>
+        <label for="subjectName">Subject</label
+        ><input id="subjectName" required maxlength="80" />
+        <div class="stepHead"><span>Step type</span><span>Minutes</span></div>
+        <div id="steps"></div>
+        <button id="addStep" type="button">Add step</button>
+        <p id="routineWarning" role="status"></p>
+        <button id="deleteRoutine" type="button">Delete routine</button>
+        <div class="actions">
+          <button id="dismissRoutine" type="button">Cancel</button
+          ><button class="accent">Save routine</button>
         </div>
       </form>
     </dialog>
